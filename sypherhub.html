@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYPHER HUB Protector — Static Builder</title>
+<style>
+  :root{
+    --bg:#0e1226;
+    --card:#15193c;
+    --muted:#9ea6ff;
+    --text:#ecedff;
+    --accent:#7b5cff;
+    --accent2:#00d4ff;
+    --good:#2bd67b;
+    --warn:#ffc857;
+    --bad:#ff6b6b;
+    --border: rgba(255,255,255,.08);
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji";
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at -10% -10%, rgba(123,92,255,.17), transparent 50%),
+      radial-gradient(1200px 600px at 110% 10%, rgba(0,212,255,.18), transparent 50%),
+      radial-gradient(700px 700px at 50% 120%, rgba(123,92,255,.12), transparent 60%),
+      linear-gradient(180deg, #0b0f20 0%, #0e1226 100%);
+    overflow-x:hidden;
+  }
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(140%) blur(10px);
+    background:linear-gradient(180deg, rgba(21,25,60,.9), rgba(21,25,60,.6));
+    border-bottom:1px solid var(--border);
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 18px;}
+  .topbar{
+    display:flex;align-items:center;gap:16px;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.4px}
+  .brand .logo{
+    width:34px;height:34px;border-radius:10px;
+    background:
+      conic-gradient(from 160deg at 50% 50%, var(--accent) 0 40%, transparent 40% 100%),
+      radial-gradient(70% 70% at 70% 30%, var(--accent2), transparent 60%),
+      linear-gradient(140deg, #1b1f44, #1a1841);
+    box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{
+    color:var(--text);opacity:.8;padding:9px 12px;border-radius:999px;border:1px solid var(--border);
+    background:rgba(255,255,255,.03);font-weight:600;cursor:pointer;
+  }
+  .tab.active{opacity:1;box-shadow:0 6px 18px rgba(123,92,255,.18), inset 0 0 0 1px rgba(255,255,255,.06)}
+  main{padding:24px 18px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{
+    grid-column:span 12;
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+  @media(min-width:900px){
+    .span-6{grid-column:span 6}
+    .span-4{grid-column:span 4}
+    .span-8{grid-column:span 8}
+  }
+  h2{margin:4px 0 12px 0;font-size:20px}
+  .muted{color:var(--muted);font-size:13px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;
+  }
+  .btn.primary{
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border:none;color:white;box-shadow:0 10px 26px rgba(0,212,255,.25), 0 6px 20px rgba(123,92,255,.25);
+  }
+  .btn.ghost{background:transparent}
+  .btn.warn{background:linear-gradient(135deg, #ff9b54, #ff6b6b);border:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .input, textarea, select{
+    width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+    border-radius:12px;padding:10px 12px;color:var(--text);outline:none;
+  }
+  textarea{min-height:160px;resize:vertical}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);font-size:12px}
+  .copyline{
+    display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.04);
+    border:1px dashed var(--border);padding:10px;border-radius:12px;overflow:auto
+  }
+  code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,Monaco,"Liberation Mono","Courier New",monospace}
+  .tag{padding:3px 8px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:12px}
+  .badge{font-size:11px;padding:3px 7px;border-radius:999px;background:rgba(0,212,255,.15);border:1px solid rgba(0,212,255,.25)}
+  .list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .list .item{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.03)
+  }
+  .switch{position:relative;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.13)}
+  .switch input{display:none}
+  .switch .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:white;transition:all .22s ease}
+  .switch input:checked + .knob{left:23px;background:linear-gradient(135deg, var(--accent), var(--accent2))}
+  .hr{height:1px;background:var(--border);margin:10px 0}
+  .toast{position:fixed;bottom:16px;right:16px;background:#11163a;color:#fff;padding:10px 14px;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:all .2s}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .danger{color:#ff9494}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div style="font-size:14px;opacity:.75;letter-spacing:.3px">SYPHER HUB</div>
+        <div style="font-size:18px;line-height:1;font-weight:800">Protector Builder</div>
+      </div>
+    </div>
+    <nav id="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="projects">Projects</button>
+      <button class="tab" data-tab="keys">Keys</button>
+      <button class="tab" data-tab="export">Export</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="dashboard" class="grid">
+    <div class="card span-8">
+      <h2>Ringkasan</h2>
+      <div class="muted">Semua berjalan full client-side (tanpa server). Untuk fitur setara Luarmor (telemetry, HWID binding, expiry enforcement, anti‑bruteforce) gunakan Export → Dynamic (Cloudflare Worker).</div>
+      <div class="hr"></div>
+      <div class="row" style="gap:14px;flex-wrap:wrap">
+        <div class="pill"><strong id="statProjects">0</strong> Projects</div>
+        <div class="pill"><strong id="statKeys">0</strong> Keys</div>
+        <div class="pill"><strong id="statReleased">0</strong> Released</div>
+      </div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn primary" onclick="openNewProject()">+ New Project</button>
+        <button class="btn" onclick="document.querySelector('[data-tab=projects]').click()">Kelola Projects</button>
+        <button class="btn" onclick="document.querySelector('[data-tab=keys]').click()">Kelola Keys</button>
+      </div>
+    </div>
+
+    <div class="card span-4">
+      <h2>Mode Operasi</h2>
+      <div class="muted">Static (GitHub Pages) atau Dynamic (Cloudflare Worker). Kamu bisa gunakan keduanya.</div>
+      <div class="list">
+        <div class="item">
+          <div>
+            <div><strong>Static (Tanpa Backend)</strong> <span class="badge">Dianjurkan untuk GitHub Pages</span></div>
+            <div class="muted">Generate file loader per-key. Link berbentuk /projects/PROJECT_ID/KEY.lua</div>
+          </div>
+          <label class="switch"><input type="radio" name="mode" checked onchange="setMode('static')"><span class="knob"></span></label>
+        </div>
+        <div class="item">
+          <div>
+            <div><strong>Dynamic (Serverless)</strong></div>
+            <div class="muted">Export Cloudflare Worker agar link query ?projectId=...&key=... berfungsi.</div>
+          </div>
+          <label class="switch"><input type="radio" name="mode" onchange="setMode('dynamic')"><span class="knob"></span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="grid" style="display:none">
+    <div class="card span-12">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2>Projects</h2>
+          <div class="muted">Upload script, set enkripsi, tracer, lalu Release untuk memunculkan tombol Copy (loadstring) & generate loader.</div>
+        </div>
+        <button class="btn primary" onclick="openNewProject()">+ New Project</button>
+      </div>
+      <div id="projectList" class="list"></div>
+    </div>
+  </section>
+
+  <section id="keys" class="grid" style="display:none">
+    <div class="card span-12">
+      <h2>Keys</h2>
+      <div class="grid">
+        <div class="span-6">
+          <div class="kv"><label>Jumlah</label><input class="input" id="keyCount" type="number" min="1" value="5"></div>
+          <div class="kv"><label>Durasi</label>
+            <select class="input" id="keyDuration">
+              <option value="1D">1D</option>
+              <option value="7D">7D</option>
+              <option value="30D">30D</option>
+              <option value="LIFETIME">Lifetime</option>
+            </select>
+          </div>
+          <div class="kv"><label>Bind Project</label>
+            <select class="input" id="keyProject"></select>
+          </div>
+          <div class="row">
+            <button class="btn primary" onclick="generateKeys()">Generate Keys</button>
+          </div>
+          <div class="muted" style="margin-top:6px">Keys disimpan lokal (localStorage). Di mode Dynamic, expiration/HWID bind bisa ditegakkan lewat Worker.</div>
+        </div>
+        <div class="span-6">
+          <div class="list" id="keysList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="export" class="grid" style="display:none">
+    <div class="card span-6">
+      <h2>Static Export (GitHub Pages)</h2>
+      <div class="muted">Download file loader per‑key dan upload ke GitHub Pages di path /projects/{projectId}/{key}.lua</div>
+      <div class="hr"></div>
+      <div class="kv"><label>Pilih Project</label>
+        <select id="exportProject" class="input" onchange="renderExportStatic()"></select>
+      </div>
+      <div id="staticExportZone" class="list" style="margin-top:10px"></div>
+      <div class="hr"></div>
+      <button class="btn" onclick="downloadUnauthorizedDummy()">Download dummy loader.lua (Unauthorized)</button>
+    </div>
+
+    <div class="card span-6">
+      <h2>Dynamic Export (Cloudflare Worker)</h2>
+      <div class="muted">Agar link ?projectId=XYZ&key=USER_KEY berfungsi. Deploy ke Workers → set domain.</div>
+      <div class="hr"></div>
+      <div class="kv"><label>Worker Domain</label><input class="input" id="workerDomain" placeholder="https://api.yourdomain.workers.dev"></div>
+      <div class="kv"><label>HMAC Secret</label><input class="input" id="hmacSecret" placeholder="super-secret"></div>
+      <div class="kv"><label>Mirror Domains</label><input class="input" id="mirrors" placeholder="https://a.domain.com, https://b.domain.com"></div>
+      <div class="row">
+        <button class="btn primary" onclick="downloadWorker()">Download worker.js</button>
+        <button class="btn" onclick="openWorkerPreview()">Preview worker.js</button>
+      </div>
+      <div class="hr"></div>
+      <div class="muted">Catatan: Worker membaca “Database” dari JSON yang kamu upload pada Routes terpisah atau KV. File ini auto-embed data proyek & keys kamu (mode demo, untuk skala kecil).</div>
+    </div>
+  </section>
+
+  <section id="settings" class="grid" style="display:none">
+    <div class="card span-6">
+      <h2>Proteksi & Enkripsi</h2>
+      <div class="kv"><label>Default Cipher</label>
+        <select id="defaultCipher" class="input">
+          <option value="rc4">RC4 (Portable)</option>
+          <option value="aes">AES-256-GCM (Client build only)</option>
+        </select>
+      </div>
+      <div class="kv"><label>Secret Salt</label><input id="secretSalt" class="input" placeholder="SYPHER_SALT_..." value=""></div>
+      <div class="kv"><label>Watermark Key</label><input id="watermarkKey" class="input" placeholder="_G.Tracer"></div>
+      <div class="kv"><label>Fallback Domains</label><input id="fallbackDomains" class="input" placeholder="https://SypherHub.github.io, https://mirror.example.com"></div>
+      <div class="row"><button class="btn primary" onclick="saveSettings()">Simpan</button></div>
+      <div class="muted" style="margin-top:8px">RC4 dipilih agar loader Lua tanpa lib eksternal bisa dekripsi. AES-GCM disediakan untuk build/arsip, tapi loader Lua portable dipaketkan dengan RC4.</div>
+    </div>
+    <div class="card span-6">
+      <h2>Tema</h2>
+      <div class="row" style="gap:12px">
+        <button class="btn" onclick="applyTheme('bright')">Bright (Default)</button>
+        <button class="btn" onclick="applyTheme('violet')">Violet Neon</button>
+        <button class="btn" onclick="applyTheme('aqua')">Aqua Pop</button>
+      </div>
+      <div class="hr"></div>
+      <div class="muted">Cerah tapi nggak alay ✅</div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" style="display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;background:rgba(5,8,20,.55);backdrop-filter:blur(6px)">
+  <div class="card" style="width:min(720px, 92vw);max-height:86vh;overflow:auto">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 id="modalTitle">New Project</h2>
+      <button class="btn" onclick="closeModal()">Tutup</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ---------------------------
+  State & Utils
+----------------------------*/
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+let state = loadState();
+let mode = 'static';
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('sypher_state_v1');
+    if(raw){ return JSON.parse(raw) }
+  }catch(e){}
+  return {
+    projects: [],
+    keys: [],
+    settings: {
+      defaultCipher:'rc4',
+      secretSalt: randId(16),
+      watermarkKey: "_G.Tracer",
+      fallbackDomains: "https://SypherHub.github.io",
+    }
+  }
+}
+function saveState(){ localStorage.setItem('sypher_state_v1', JSON.stringify(state)); syncStats() }
+function syncStats(){
+  $('#statProjects').textContent = state.projects.length;
+  $('#statKeys').textContent = state.keys.length;
+  $('#statReleased').textContent = state.projects.filter(p=>p.released).length;
+  renderProjects();
+  renderKeysUI();
+  renderExportStatic();
+  // settings
+  $('#defaultCipher').value = state.settings.defaultCipher || 'rc4';
+  $('#secretSalt').value = state.settings.secretSalt || '';
+  $('#watermarkKey').value = state.settings.watermarkKey || '_G.Tracer';
+  $('#fallbackDomains').value = state.settings.fallbackDomains || '';
+}
+function toast(msg, ms=2000){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), ms) }
+function copy(text){ navigator.clipboard.writeText(text).then(()=>toast('Disalin!')) }
+function randId(n=10){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  let s=""; for(let i=0;i<n;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function toBase64(bytes){
+  let bin = '';
+  for(let i=0;i<bytes.length;i++){ bin += String.fromCharCode(bytes[i]); }
+  return btoa(bin);
+}
+function fromBase64(b64){
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function downloadFile(name, content){
+  const blob = new Blob([content], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ---------------------------
+  Crypto (RC4 + AES-GCM)
+----------------------------*/
+function rc4(keyStr, dataBytes){
+  const key = enc.encode(keyStr);
+  const S = new Uint8Array(256);
+  for(let i=0;i<256;i++) S[i]=i;
+  let j=0;
+  for(let i=0;i<256;i++){
+    j = (j + S[i] + key[i % key.length]) & 255;
+    const t = S[i]; S[i]=S[j]; S[j]=t;
+  }
+  let i=0; j=0;
+  const out = new Uint8Array(dataBytes.length);
+  for(let k=0;k<dataBytes.length;k++){
+    i = (i + 1) & 255;
+    j = (j + S[i]) & 255;
+    const t = S[i]; S[i]=S[j]; S[j]=t;
+    const K = S[(S[i] + S[j]) & 255];
+    out[k] = dataBytes[k] ^ K;
+  }
+  return out;
+}
+
+// AES-GCM (optional, for archive/export; not used by portable Lua loader)
+async function aesEncrypt(plainText, pass){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'},
+    baseKey,
+    {name:'AES-GCM', length:256},
+    false, ['encrypt']
+  );
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(plainText)));
+  return {
+    algo:'AES-256-GCM',
+    b64: toBase64(new Uint8Array([...salt, ...iv, ...ct])),
+    salt: toBase64(salt),
+    iv: toBase64(iv),
+  }
+}
+
+/* ---------------------------
+  Tabs & UI
+----------------------------*/
+$$('#tabs .tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    $$('#tabs .tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['dashboard','projects','keys','export','settings'].forEach(id=>$('#'+id).style.display='none');
+    $('#'+btn.dataset.tab).style.display='';
+  })
+});
+
+function setMode(m){ mode = m; toast('Mode: '+m.toUpperCase()); }
+
+/* ---------------------------
+  Projects
+----------------------------*/
+function openNewProject(){
+  openModal('New Project', `
+    <div class="kv"><label>Nama Project</label><input id="np_name" class="input" placeholder="Contoh: MyProject"></div>
+    <div class="kv"><label>Project ID</label><input id="np_id" class="input" placeholder="AUTO / custom (alnum, dash, underscore)"></div>
+    <div class="kv"><label>Bahasa Script</label>
+      <select id="np_lang" class="input">
+        <option value="lua">Lua</option>
+        <option value="js">JavaScript</option>
+      </select>
+    </div>
+    <div class="hr"></div>
+    <div class="kv"><label>Obfuscation</label>
+      <select id="np_obf" class="input">
+        <option value="light">Light (string+base64)</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+    <div class="kv"><label>Cipher</label>
+      <select id="np_cipher" class="input">
+        <option value="rc4">RC4 (Portable)</option>
+        <option value="aes">AES-256-GCM (Build only)</option>
+      </select>
+    </div>
+    <div class="kv"><label>Tracer Field</label><input id="np_tracer" class="input" placeholder="_G.Tracer" value="${state.settings.watermarkKey||'_G.Tracer'}"></div>
+    <div class="kv"><label>Script</label><textarea id="np_script" placeholder="Paste script kamu di sini..."></textarea></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" onclick="createProject()">Buat Project</button>
+      <label class="btn">
+        <input type="file" id="fileUp" accept=".lua,.txt,.js" style="display:none" onchange="loadFileTo('np_script')">
+        Upload File
+      </label>
+    </div>
+  `);
+  $('#np_id').addEventListener('input', e=>{
+    e.target.value = e.target.value.replace(/[^A-Za-z0-9_\-]/g,'');
+  })
+}
+function loadFileTo(id){
+  const file = $('#fileUp').files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ()=>{ $('#'+id).value = r.result }
+  r.readAsText(file);
+}
+function createProject(){
+  const name = $('#np_name').value.trim();
+  const pid  = ($('#np_id').value.trim() || name || ('proj_'+randId())).replace(/[^A-Za-z0-9_\-]/g,'');
+  const lang = $('#np_lang').value;
+  const script = $('#np_script').value;
+  if(!name || !script){ toast('Nama & Script wajib diisi'); return }
+  const p = {
+    id: pid,
+    name,
+    lang,
+    obf: $('#np_obf').value,
+    cipher: $('#np_cipher').value || state.settings.defaultCipher || 'rc4',
+    tracerField: $('#np_tracer').value || state.settings.watermarkKey || '_G.Tracer',
+    fallback: state.settings.fallbackDomains || 'https://SypherHub.github.io',
+    released: false,
+    scriptOriginal: script,
+    updatedAt: Date.now()
+  };
+  state.projects.push(p);
+  saveState();
+  closeModal();
+  document.querySelector('[data-tab=projects]').click();
+}
+function renderProjects(){
+  const list = $('#projectList');
+  list.innerHTML = '';
+  const projects = state.projects.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  projects.forEach(p=>{
+    const keysBound = state.keys.filter(k=>k.projectId===p.id);
+    const el = document.createElement('div');
+    el.className='item';
+    el.innerHTML = `
+      <div style="flex:1;min-width:260px">
+        <div class="row" style="gap:8px;align-items:center">
+          <strong>${p.name}</strong>
+          <span class="tag">${p.id}</span>
+          ${p.released ? '<span class="badge">Released</span>' : ''}
+        </div>
+        <div class="muted" style="margin-top:4px">
+          ${p.lang.toUpperCase()} • Obf: ${p.obf} • Cipher: ${p.cipher.toUpperCase()} • Keys: ${keysBound.length}
+        </div>
+        ${p.released ? `
+          <div class="hr"></div>
+          <div class="muted">Copy loader snippet:</div>
+          <div class="copyline">
+            <code id="ls_${p.id}">loadstring(HTTP_GET("https://your-domain/loader.lua?projectId=${p.id}&key=USER_KEY"))()</code>
+            <button class="btn" onclick='copy(document.querySelector("#ls_${p.id}").textContent)'>Copy</button>
+          </div>
+          <div class="muted" style="margin-top:6px">
+            Static link (untuk GitHub Pages): <code>https://SypherHub.github.io/projects/${p.id}/KEY.lua</code>
+          </div>
+        `:''}
+      </div>
+      <div class="row">
+        <button class="btn" onclick='editProject("${p.id}")'>Edit</button>
+        <label class="switch" title="Release toggle">
+          <input type="checkbox" ${p.released?'checked':''} onchange='toggleRelease("${p.id}", this.checked)'><span class="knob"></span>
+        </label>
+        <button class="btn warn" onclick='deleteProject("${p.id}")'>Hapus</button>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+  // dropdowns
+  const sel = $('#keyProject'); const esel = $('#exportProject');
+  sel.innerHTML = '<option value="">(pilih)</option>';
+  esel.innerHTML = '<option value="">(pilih)</option>';
+  projects.forEach(p=>{
+    const o = document.createElement('option'); o.value=p.id; o.textContent=`${p.name} (${p.id})`;
+    sel.appendChild(o);
+    const o2 = document.createElement('option'); o2.value=p.id; o2.textContent=`${p.name} (${p.id})`;
+    esel.appendChild(o2);
+  });
+}
+function editProject(pid){
+  const p = state.projects.find(x=>x.id===pid);
+  if(!p) return;
+  openModal('Edit Project', `
+    <div class="kv"><label>Nama</label><input id="ep_name" class="input" value="${escapeHtml(p.name)}"></div>
+    <div class="kv"><label>Bahasa</label>
+      <select id="ep_lang" class="input">
+        <option value="lua" ${p.lang==='lua'?'selected':''}>Lua</option>
+        <option value="js" ${p.lang==='js'?'selected':''}>JavaScript</option>
+      </select>
+    </div>
+    <div class="kv"><label>Obfuscation</label>
+      <select id="ep_obf" class="input">
+        <option value="light" ${p.obf==='light'?'selected':''}>Light</option>
+        <option value="none" ${p.obf==='none'?'selected':''}>None</option>
+      </select>
+    </div>
+    <div class="kv"><label>Cipher</label>
+      <select id="ep_cipher" class="input">
+        <option value="rc4" ${p.cipher==='rc4'?'selected':''}>RC4</option>
+        <option value="aes" ${p.cipher==='aes'?'selected':''}>AES-256-GCM</option>
+      </select>
+    </div>
+    <div class="kv"><label>Tracer Field</label><input id="ep_tracer" class="input" value="${escapeHtml(p.tracerField||'')}"></div>
+    <div class="kv"><label>Fallback Domains</label><input id="ep_fallback" class="input" value="${escapeHtml(p.fallback||'')}"></div>
+    <div class="kv"><label>Script</label><textarea id="ep_script">${escapeHtml(p.scriptOriginal)}</textarea></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" onclick="saveProject('${p.id}')">Simpan</button>
+    </div>
+  `);
+}
+function saveProject(pid){
+  const p = state.projects.find(x=>x.id===pid);
+  if(!p) return;
+  p.name = $('#ep_name').value.trim() || p.name;
+  p.lang = $('#ep_lang').value;
+  p.obf  = $('#ep_obf').value;
+  p.cipher = $('#ep_cipher').value;
+  p.tracerField = $('#ep_tracer').value || p.tracerField;
+  p.fallback = $('#ep_fallback').value || p.fallback;
+  p.scriptOriginal = $('#ep_script').value;
+  p.updatedAt = Date.now();
+  saveState(); closeModal();
+}
+function toggleRelease(pid, on){
+  const p = state.projects.find(x=>x.id===pid); if(!p) return;
+  p.released = on ? true : false;
+  saveState();
+  if(on) toast('Project released. Tombol Copy aktif.');
+}
+function deleteProject(pid){
+  if(!confirm('Hapus project ini?')) return;
+  state.projects = state.projects.filter(p=>p.id!==pid);
+  state.keys = state.keys.map(k=>k.projectId===pid ? {...k, projectId:''} : k);
+  saveState();
+}
+
+/* ---------------------------
+  Keys
+----------------------------*/
+function renderKeysUI(){
+  const list = $('#keysList');
+  list.innerHTML='';
+  const keys = state.keys.slice().sort((a,b)=>a.createdAt-b.createdAt);
+  keys.forEach(k=>{
+    const p = state.projects.find(x=>x.id===k.projectId);
+    const el = document.createElement('div');
+    el.className='item';
+    el.innerHTML = `
+      <div style="flex:1;min-width:240px">
+        <div class="row" style="gap:6px;align-items:center">
+          <strong>${k.value}</strong>
+          <span class="tag">${k.duration}</span>
+          ${k.projectId ? `<span class="badge">${p?p.name:k.projectId}</span>` : '<span class="badge" style="background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.3)">Unbound</span>'}
+        </div>
+        <div class="muted">Expire: ${k.expireAt? new Date(k.expireAt).toLocaleString(): (k.duration==='LIFETIME'?'Never':'-')}</div>
+      </div>
+      <div class="row">
+        <button class="btn" onclick='bindKey("${k.value}")'>Bind</button>
+        <button class="btn warn" onclick='deleteKey("${k.value}")'>Hapus</button>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+}
+function generateKeys(){
+  const count = parseInt($('#keyCount').value || '1',10);
+  const duration = $('#keyDuration').value;
+  const pid = $('#keyProject').value || '';
+  if(count<1){ toast('Jumlah minimal 1'); return }
+  const now = Date.now();
+  for(let i=0;i<count;i++){
+    const value = 'SK-'+randId(6)+'-'+randId(6)+'-'+randId(6);
+    const k = {
+      value, duration,
+      projectId: pid,
+      createdAt: now,
+      expireAt: duration==='1D' ? now+86400000 :
+                duration==='7D' ? now+7*86400000 :
+                duration==='30D'? now+30*86400000 : 0,
+      hwid:'', executor:'', user:''
+    };
+    state.keys.push(k);
+  }
+  saveState(); toast('Keys dibuat');
+}
+function bindKey(key){
+  const k = state.keys.find(x=>x.value===key); if(!k) return;
+  const pid = prompt('Bind ke Project ID (kosongkan untuk unbind):', k.projectId||'');
+  if(pid===null) return;
+  k.projectId = (pid||'').trim();
+  saveState();
+}
+function deleteKey(key){
+  if(!confirm('Hapus key ini?')) return;
+  state.keys = state.keys.filter(k=>k.value!==key);
+  saveState();
+}
+
+/* ---------------------------
+  Export — Static
+----------------------------*/
+function renderExportStatic(){
+  const pid = $('#exportProject').value;
+  const zone = $('#staticExportZone');
+  zone.innerHTML='';
+  if(!pid){ zone.innerHTML='<div class="muted">Pilih project.</div>'; return }
+  const p = state.projects.find(x=>x.id===pid);
+  if(!p){ zone.innerHTML='<div class="muted danger">Project tidak ditemukan.</div>'; return }
+  const keys = state.keys.filter(k=>k.projectId===pid);
+  if(keys.length===0){ zone.innerHTML='<div class="muted">Belum ada key yang dibind ke project ini.</div>'; return }
+  keys.forEach(k=>{
+    const el = document.createElement('div');
+    el.className='item';
+    const staticUrl = `https://SypherHub.github.io/projects/${p.id}/${k.value}.lua`;
+    el.innerHTML = `
+      <div style="flex:1;min-width:260px">
+        <div class="row" style="gap:8px;align-items:center">
+          <strong>${k.value}</strong>
+          <span class="tag">${p.id}</span>
+          <span class="badge">Static</span>
+        </div>
+        <div class="muted">${staticUrl}</div>
+      </div>
+      <div class="row">
+        <button class="btn" onclick='downloadStaticLoader("${p.id}","${k.value}")'>Download .lua</button>
+        <button class="btn" onclick='copy("loadstring(HTTP_GET(\\"${staticUrl}\\"))()")'>Copy loadstring</button>
+      </div>
+    `;
+    zone.appendChild(el);
+  });
+}
+function downloadStaticLoader(projectId, key){
+  const p = state.projects.find(x=>x.id===projectId);
+  const salt = state.settings.secretSalt || '';
+  const tracerField = p.tracerField || '_G.Tracer';
+  // tracer injection
+  const tracerLine = p.lang==='lua'
+    ? `${tracerField} = "${projectId}:${key}";`
+    : `-- tracer: ${tracerField}=${projectId}:${key}\n`;
+  const source = p.lang==='lua' ? (tracerLine + "\n" + p.scriptOriginal) : (tracerLine + "\n" + p.scriptOriginal);
+
+  // optional obfuscation (light: base64-wrapped)
+  let body = source;
+  if(p.obf==='light'){
+    const b = toBase64(enc.encode(source));
+    body = `do local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+local function d(x) x=x:gsub('[^'..b..'=]',''); return (x:gsub('.', function(c) if c=='=' then return '' end local r='',(b:find(c)-1); for i=6,1,-1 do r=r..(((r%2^i - r%2^(i-1))>0) and '1' or '0') end return r; end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x) if #x~=8 then return '' end local c=0; for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end
+local s=d('${b}'); local f = loadstring(s); if f then f() end end`;
+  }
+
+  // encrypt (RC4 portable)
+  const pass = key + ':' + salt;
+  const encBytes = rc4(pass, enc.encode(body));
+  const b64 = toBase64(encBytes);
+  const loaderLua = buildLuaLoader({projectId, key, b64, tracerField, fallback: p.fallback});
+
+  downloadFile(`${projectId}-${key}.lua`, loaderLua);
+}
+function downloadUnauthorizedDummy(){
+  const lua = `-- Protected by SYPHER HUB Protector
+-- Unauthorized access
+-- This endpoint serves no content for browsers.
+return nil
+`;
+  downloadFile('loader.lua', lua);
+}
+function buildLuaLoader({projectId, key, b64, tracerField, fallback}){
+  const domains = (fallback||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const domainsLua = '{' + domains.map(d=>`"${d}"`).join(', ') + '}';
+  return `-- SYPHER HUB Protector (Static Loader)
+-- Project: ${projectId}
+-- Key: ${key}
+local __B64__='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+local function b64dec(data)
+  data = string.gsub(data, '[^'..__B64__..'=]', '')
+  return (data:gsub('.', function(x)
+    if x == '=' then return '' end
+    local r,f='',(__B64__:find(x)-1)
+    for i=6,1,-1 do r = r .. (f%2^i - f%2^(i-1) > 0 and '1' or '0') end
+    return r
+  end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
+    if #x ~= 8 then return '' end
+    local c=0
+    for i=1,8 do c = c + (x:sub(i,i)=='1' and 2^(8-i) or 0) end
+    return string.char(c)
+  end))
+end
+local function bxor(a,b)
+  local r=0; for i=0,7 do
+    local x = a % 2; local y = b % 2
+    if x ~= y then r = r + 2^i end
+    a = math.floor(a/2); b = math.floor(b/2)
+  end
+  return r
+end
+local function rc4(key, data)
+  local S, j = {}, 0
+  for i=0,255 do S[i]=i end
+  for i=0,255 do
+    j = (j + S[i] + key:byte((i % #key) + 1)) % 256
+    S[i], S[j] = S[j], S[i]
+  end
+  local i=0; j=0
+  local out = {}
+  for n=1,#data do
+    i = (i + 1) % 256
+    j = (j + S[i]) % 256
+    S[i], S[j] = S[j], S[i]
+    local K = S[(S[i] + S[j]) % 256]
+    local db = data:byte(n)
+    out[n] = string.char(bxor(db, K))
+  end
+  return table.concat(out)
+end
+
+-- dummy anti-tamper (ringan)
+do
+  if not loadstring then error("Unsupported runtime") end
+end
+
+local __CIPH__ = [[${b64}]]
+local __K__ = "${key}"
+
+-- tracer injection (global watermark)
+${tracerField} = "${projectId}:${key}"
+
+local raw = b64dec(__CIPH__)
+local pass = __K__ .. ":" .. "${state.settings.secretSalt||''}"
+local dec = rc4(pass, raw)
+local f,err = loadstring(dec)
+if not f then error("Failed to load: "..tostring(err)) end
+return f()
+`;
+}
+
+/* ---------------------------
+  Export — Dynamic (Worker)
+----------------------------*/
+function makeWorkerCode(){
+  // embed small in-memory DB from current state (DEMO SCALE)
+  const db = {
+    projects: state.projects.map(p=>({
+      id:p.id, lang:p.lang, obf:p.obf, cipher:p.cipher, tracerField:p.tracerField||'_G.Tracer'
+    })),
+    // Pack encrypted payloads per (projectId,key) using RC4 for portable loader.
+    blobs: {} // { "projectId:key": {b64: "..."} }
+  };
+
+  // Pre-encrypt all bound keys
+  state.keys.filter(k=>k.projectId).forEach(k=>{
+    const p = state.projects.find(x=>x.id===k.projectId); if(!p) return;
+    const salt = state.settings.secretSalt || '';
+    const tracerField = p.tracerField || '_G.Tracer';
+    const tracerLine = p.lang==='lua'
+      ? `${tracerField} = "${p.id}:${k.value}";`
+      : `-- tracer: ${tracerField}=${p.id}:${k.value}\n`;
+    const source = (p.lang==='lua' ? tracerLine+"\n"+p.scriptOriginal : tracerLine+"\n"+p.scriptOriginal);
+    let body = source;
+    if(p.obf==='light'){
+      const b = toBase64(enc.encode(source));
+      body = `do local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+local function d(x) x=x:gsub('[^'..b..'=]',''); return (x:gsub('.', function(c) if c=='=' then return '' end local r='',(b:find(c)-1); for i=6,1,-1 do r=r..(((r%2^i - r%2^(i-1))>0) and '1' or '0') end return r; end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x) if #x~=8 then return '' end local c=0; for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end
+local s=d('${b}'); local f = loadstring(s); if f then f() end end`;
+    }
+    const pass = k.value + ':' + (state.settings.secretSalt||'');
+    const b64 = toBase64(rc4(pass, enc.encode(body)));
+    db.blobs[`${p.id}:${k.value}`] = {b64};
+  });
+
+  const mirrors = ($('#mirrors').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const hmacSecret = $('#hmacSecret').value || 'sypher_hmac';
+  const worker = `export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const qp = Object.fromEntries(url.searchParams.entries());
+    if (url.pathname === '/' || url.pathname === '/health') {
+      return new Response(JSON.stringify({ok:true, time:Date.now()}), {headers:{'content-type':'application/json'}});
+    }
+    if (url.pathname !== '/loader.lua') return new Response('-- not found', {status:404, headers:{'content-type':'text/plain'}});
+    const projectId = qp.projectId; const key = qp.key;
+    if (!projectId || !key) return new Response(JSON.stringify({status:'error', message:'missing params'}), {status:400, headers:{'content-type':'application/json'}});
+    // Optional HMAC check (header: x-sypher-sign)
+    const sig = request.headers.get('x-sypher-sign') || '';
+    // NOTE: For demo we skip strong validation. Add HMAC verification here if needed.
+
+    const item = DB.blobs[projectId + ':' + key];
+    if (!item) {
+      return new Response(JSON.stringify({status:'error', message:'invalid key or project'}), {status:403, headers:{'content-type':'application/json'}});
+    }
+    const body = JSON.stringify({status:'success', projectId, key, cipher:'rc4', script:item.b64});
+    return new Response(body, {headers:{'content-type':'application/json', 'cache-control':'no-store'}});
+  }
+}
+
+const DB = ${JSON.stringify(db, null, 2)}
+`;
+  return worker;
+}
+function downloadWorker(){
+  const code = makeWorkerCode();
+  downloadFile('worker.js', code);
+}
+function openWorkerPreview(){
+  const code = makeWorkerCode();
+  openModal('worker.js (preview)', `<textarea class="input" style="min-height:60vh">${escapeHtml(code)}</textarea>`);
+}
+
+/* ---------------------------
+  Settings
+----------------------------*/
+function saveSettings(){
+  state.settings.defaultCipher = $('#defaultCipher').value;
+  state.settings.secretSalt = $('#secretSalt').value || state.settings.secretSalt || randId(12);
+  state.settings.watermarkKey = $('#watermarkKey').value || '_G.Tracer';
+  state.settings.fallbackDomains = $('#fallbackDomains').value || 'https://SypherHub.github.io';
+  saveState();
+  toast('Settings disimpan');
+}
+function applyTheme(name){
+  const r = document.documentElement;
+  if(name==='violet'){
+    r.style.setProperty('--accent', '#a78bfa');
+    r.style.setProperty('--accent2','#22d3ee');
+    r.style.setProperty('--card','#171a3e');
+  }else if(name==='aqua'){
+    r.style.setProperty('--accent', '#00e5ff');
+    r.style.setProperty('--accent2','#7c4dff');
+    r.style.setProperty('--card','#13213a');
+  }else{
+    r.style.setProperty('--accent', '#7b5cff');
+    r.style.setProperty('--accent2','#00d4ff');
+    r.style.setProperty('--card','#15193c');
+  }
+  toast('Tema diterapkan');
+}
+
+/* ---------------------------
+  Modal
+----------------------------*/
+function openModal(title, html){
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = html;
+  $('#modal').style.display='flex';
+}
+function closeModal(){ $('#modal').style.display='none' }
+
+/* ---------------------------
+  Helpers
+----------------------------*/
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+/* init */
+syncStats();
+</script>
+</body>
+</html>
